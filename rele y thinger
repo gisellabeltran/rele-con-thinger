@@ -1,0 +1,46 @@
+#include <WiFi.h>
+#include <ThingerESP32.h>
+
+// 🔹 Credenciales Thinger
+#define USERNAME "TU_USUARIO"
+#define DEVICE_ID "TU_DEVICE_ID"
+#define DEVICE_CREDENTIAL "TU_CREDENCIAL"
+
+// 🔹 WiFi
+#define SSID "TU_WIFI"
+#define SSID_PASSWORD "TU_CONTRASEÑA"
+
+// 🔹 Crear objeto Thinger
+ThingerESP32 thing(USERNAME, DEVICE_ID, DEVICE_CREDENTIAL);
+
+// 🔹 Pin del relé
+#define RELE 5
+
+void setup() {
+  Serial.begin(115200);
+
+  // Conectar WiFi
+  thing.add_wifi(SSID, SSID_PASSWORD);
+
+  // Configurar pin
+  pinMode(RELE, OUTPUT);
+
+  // Apagar relé al inicio (activo en LOW)
+  digitalWrite(RELE, HIGH);
+
+  // 🔹 Crear recurso en Thinger
+  thing["rele"] << [](pson &in){
+    
+    if(in.is_empty()){
+      in = (digitalRead(RELE) == LOW);  // Devuelve estado
+    }
+    else{
+      bool estado = in;
+      digitalWrite(RELE, estado ? LOW : HIGH);
+    }
+  };
+}
+
+void loop() {
+  thing.handle();
+}
